@@ -25,7 +25,6 @@
   let pieces = []; // { id, homeIndex, slotIndex, locked }
   let placedCount = 0;
   let selectedId = null;
-  let focusIndex = null; // keyboard focus slot index (0-8)
   let isAnimating = false;
 
   /* ---------- data ---------- */
@@ -73,9 +72,6 @@
       const slot = document.createElement('div');
       slot.className = 'piece-slot';
       slot.dataset.slot = s;
-      slot.tabIndex = 0;
-      slot.setAttribute('role', 'button');
-      slot.setAttribute('aria-label', `Kepingan ${String.fromCharCode(65 + piece.id)}, petak ${s + 1}`);
 
       const piece = pieces.find((p) => p.slotIndex === s);
 
@@ -103,8 +99,6 @@
       // touch drag
       slot.addEventListener('touchstart', onTouchStart, { passive: false });
       slot.addEventListener('touchend', onTouchEnd, { passive: false });
-      // keyboard navigation
-      slot.addEventListener('keydown', onSlotKeyDown);
 
       fragment.appendChild(slot);
     }
@@ -369,45 +363,6 @@
     highlightSelection();
   }
 
-  /* ---------- keyboard ---------- */
-  function focusSlot(index) {
-    if (index < 0 || index >= TOTAL) return;
-    focusIndex = index;
-    const slot = board.querySelector(`.piece-slot[data-slot="${index}"]`);
-    if (slot) slot.focus();
-    const piece = pieces.find((p) => p.slotIndex === index);
-    if (piece) {
-      selectedId = piece.id;
-      highlightSelection();
-    }
-  }
-
-  function onSlotKeyDown(e) {
-    if (isAnimating) return;
-    const slot = e.currentTarget;
-    const index = Number(slot.dataset.slot);
-    const id = Number(slot.querySelector('.piece').dataset.id);
-    const piece = pieces[indexOfPiece(id)];
-
-    switch (e.key) {
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        e.preventDefault();
-        focusSlot(index - 1);
-        break;
-      case 'ArrowRight':
-      case 'ArrowDown':
-        e.preventDefault();
-        focusSlot(index + 1);
-        break;
-      case 'Enter':
-      case ' ':
-        e.preventDefault();
-        onSlotClick.call(slot, e);
-        break;
-    }
-  }
-
   /* ---------- controls ---------- */
   function resetPuzzle() {
     if (isAnimating) return;
@@ -562,7 +517,6 @@
     }
     render();
     checkLocks();
-    focusSlot(0);
 
     staggerEntrance();
 
