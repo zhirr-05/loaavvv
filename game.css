@@ -1,0 +1,481 @@
+/* loaavvv — Olaf puzzle opening experience
+   Design tokens reused from the original birthday website so the
+   opening feels like part of the same handmade gift, not a new site. */
+:root {
+  color-scheme: light;
+  --background: #eaf4f8;
+  --foreground: #29394f;
+  --primary: #d94382;
+  --primary-foreground: #fffafc;
+  --muted-foreground: #68778b;
+  --ice: #cceaf6;
+  --ice-deep: #7eafd0;
+  --blush: #f7dfe8;
+  --night: #202b49;
+  --snow: #fffdf7;
+  --accent: #f4cb76;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; border: 0; background: transparent; cursor: pointer; }
+img { display: block; max-width: 100%; }
+
+/* ---------------------------------------------------------------- Stage A: Winter Welcome */
+.welcome-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 4rem 1.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: opacity 0.5s ease;
+}
+.welcome-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.puzzle-screen {
+  min-height: 100svh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1rem 2rem;
+  background: var(--background);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.puzzle-screen.visible {
+  display: flex;
+  opacity: 1;
+}
+.welcome-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 25%, var(--snow), transparent 40%),
+    linear-gradient(180deg, var(--ice), var(--background) 72%);
+}
+.welcome-copy { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; max-width: 28rem; }
+.welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.welcome-eyebrow span { font-size: 1.1rem; }
+.welcome-screen h1 {
+  margin: 0 0 1.1rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.4rem, 16vw, 7rem);
+  font-weight: 400;
+  line-height: 0.72;
+  letter-spacing: -0.02em;
+}
+.welcome-screen h1 em { color: var(--primary); font-style: italic; }
+.welcome-age {
+  margin: 0 0 1.6rem;
+  color: var(--muted-foreground);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  font-style: italic;
+}
+.welcome-note {
+  margin: 0 0 2rem;
+  color: rgb(41 57 79 / 70%);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  font-style: italic;
+}
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 2rem;
+  border-radius: 0.55rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgb(217 67 130 / 28%);
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-play:hover { background: #c93674; transform: translateY(-2px); box-shadow: 0 14px 34px rgb(217 67 130 / 34%); }
+.btn-play:focus-visible { outline: 3px solid var(--ice-deep); outline-offset: 3px; }
+.btn-play:active { transform: translateY(0); }
+
+.welcome-arrow {
+  position: absolute;
+  bottom: 1.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.25rem;
+  color: var(--ice-deep);
+  opacity: 0.8;
+  animation: bob 1.8s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateX(-50%) translateY(0.5rem); } }
+
+/* falling snowflakes (shared look with the birthday site) */
+.snowfall { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.snow {
+  position: absolute;
+  top: -2rem;
+  color: var(--snow);
+  opacity: 0.85;
+  font-size: 1.1rem;
+  user-select: none;
+  animation: snowfall 10s linear infinite;
+}
+@keyframes snowfall { to { transform: translate3d(2.5rem, 110vh, 0) rotate(360deg); } }
+
+/* ---------------------------------------------------------------- Stage B: Puzzle */
+.puzzle-screen {
+  min-height: 100svh;
+  display: none; /* shown by JS */
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1rem 2rem;
+  background: var(--background);
+}
+.puzzle-screen.visible { display: flex; }
+
+.puzzle-header { width: 100%; max-width: 26rem; text-align: center; margin-bottom: 0.5rem; }
+.puzzle-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 0.4rem;
+}
+.puzzle-header h2 {
+  margin: 0 0 0.35rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.puzzle-header p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.puzzle-board-wrap {
+  width: 100%;
+  max-width: 21rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* preview of the complete image, shown briefly at start */
+.puzzle-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 176 / 287;
+  max-width: 13rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid rgb(126 175 208 / 35%);
+  box-shadow: 0 1rem 2rem rgb(32 43 73 / 12%);
+  background: var(--snow);
+  display: grid;
+  place-items: center;
+}
+.puzzle-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+.puzzle-preview img.hidden { opacity: 0; pointer-events: none; }
+.puzzle-preview::after {
+  content: "Lihat Olaf utuh sebentar";
+  position: absolute;
+  bottom: 0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* 3x3 board */
+.puzzle-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 18rem;
+  padding: 0.5rem;
+  background: var(--snow);
+  border-radius: 1rem;
+  border: 1px solid rgb(126 175 208 / 28%);
+  box-shadow: 0 1.2rem 2.5rem rgb(32 43 73 / 14%);
+}
+
+.piece-slot {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: rgb(204 234 246 / 45%);
+  border: 1px solid rgb(126 175 208 / 30%);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.piece-slot:empty {
+  background: rgb(234 246 251 / 60%);
+  border-style: dashed;
+}
+.piece-slot:hover:not(.locked):not(:empty) {
+  background: rgb(247 223 232 / 55%);
+  border-color: var(--ice-deep);
+  transform: scale(1.03);
+}
+.piece-slot.locked {
+  background: var(--snow);
+  border-color: var(--primary);
+  cursor: default;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.piece-slot.locked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d94382' d='M6 11.2l1.4 1.4 4-4 2.8 2.8L10 16l-6-6z'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.piece {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  /* each piece is the full Olaf image cropped by background-position */
+  background-image: var(--piece-src);
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.piece:active { cursor: grabbing; }
+.piece.dragging { opacity: 0.92; z-index: 20; box-shadow: 0 1.2rem 2rem rgb(32 43 73 / 20%); }
+.piece.dragging.tiny { opacity: 0.55; }
+.piece:hover:not(.locked) { box-shadow: 0 0.6rem 1.2rem rgb(32 43 73 / 16%); }
+.piece.locked { cursor: default; opacity: 0.98; }
+
+.piece-label {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.4rem;
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: rgb(255 253 247 / 85%);
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+  pointer-events: none;
+  text-transform: uppercase;
+  text-shadow: 0 0 4px rgb(0 0 0 / 35%);
+}
+
+.piece-board-slot {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.4rem;
+  border: 1px solid rgb(126 175 208 / 20%);
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* progress indicator */
+.puzzle-progress {
+  width: 100%;
+  max-width: 21rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.progress-bar {
+  flex: 1;
+  height: 0.55rem;
+  background: rgb(204 234 246 / 40%);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  margin: 0 0.75rem;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: 0.4rem;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* controls */
+.puzzle-controls {
+  width: 100%;
+  max-width: 21rem;
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+.btn-reset, .btn-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0 1.35rem;
+  border-radius: 0.5rem;
+  background: var(--snow);
+  color: var(--foreground);
+  border: 1px solid rgb(126 175 208 / 35%);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.btn-reset:hover, .btn-hint:hover { background: var(--ice); border-color: var(--ice-deep); transform: translateY(-1.5px); }
+.btn-reset:active, .btn-hint:active { transform: translateY(0); }
+.btn-reset:focus-visible, .btn-hint:focus-visible { outline: 3px solid var(--ice-deep); outline-offset: 2px; }
+
+/* completion celebration */
+.complete-card {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1rem;
+  max-width: 21rem;
+  margin: 1rem auto 0;
+  background: var(--snow);
+  border: 1px solid rgb(217 67 130 / 22%);
+  border-radius: 1rem;
+  box-shadow: 0 1.4rem 3rem rgb(32 43 73 / 14%);
+  animation: reveal 0.7s ease both;
+}
+.complete-card.visible { display: flex; }
+.complete-celebrate {
+  font-size: 4rem;
+  margin-bottom: 0.5rem;
+  line-height: 1;
+  display: inline-block;
+  animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.complete-card h2 {
+  margin: 0 0 0.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.complete-card p {
+  margin: 0 0 1.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  font-style: italic;
+}
+.btn-surprise {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0 2.1rem;
+  border-radius: 0.6rem;
+  background: var(--night);
+  color: var(--snow);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 30px rgb(32 43 73 / 30%);
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-surprise:hover { background: #162036; transform: translateY(-2px); box-shadow: 0 16px 36px rgb(32 43 73 / 36%); }
+.btn-surprise:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* confetti layer */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 12px;
+  pointer-events: none;
+  animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+  to { transform: translate3d(var(--tx, 0), 110vh, 0) rotate(var(--rot, 0deg)); }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .piece { transition: none; }
+  .progress-fill { transition: none; }
+}
+
+/* mobile sizing */
+@media (min-width: 560px) {
+  .puzzle-board { max-width: 22rem; }
+  .puzzle-preview { max-width: 15rem; }
+}
+
+/* large screens */
+@media (min-width: 900px) {
+  .puzzle-screen { padding-top: 2rem; }
+  .puzzle-board { max-width: 24rem; gap: 0.55rem; padding: 0.6rem; }
+  .puzzle-preview { max-width: 17rem; }
+}
