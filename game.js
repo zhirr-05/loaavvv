@@ -289,9 +289,11 @@
   function resetPuzzle() {
     if (isAnimating) return;
     pieces = shuffle(buildPieces());
+    pieces.forEach((p, i) => { p.slotIndex = i; });
     // ensure not already solved (astronomically unlikely, but guard)
     if (pieces.every((p) => p.slotIndex === p.homeIndex)) {
       pieces = shuffle(pieces);
+      pieces.forEach((p, i) => { p.slotIndex = i; });
     }
     placedCount = 0;
     selectedId = null;
@@ -388,8 +390,12 @@
     }, 2200);
 
     pieces = shuffle(buildPieces());
+    // randomize which slot each piece occupies (slotIndex), while homeIndex
+    // stays fixed so we can detect correct placement
+    pieces.forEach((p, i) => { p.slotIndex = i; });
     if (pieces.every((p) => p.slotIndex === p.homeIndex)) {
       pieces = shuffle(pieces);
+      pieces.forEach((p, i) => { p.slotIndex = i; });
     }
     render();
     // lock any pieces that landed in their correct slot from the start
