@@ -53,7 +53,7 @@ button:focus-visible {
 }
 img { display: block; max-width: 100%; }
 
-/* Aset Olaf asli (Base64) disembunyikan dari tampilan, hanya dibaca oleh JS. */
+/* Gambar asli Olaf (olaf.jpeg) disembunyikan dari tampilan, hanya dibaca oleh JS. */
 #olaf-source { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
