@@ -1,7 +1,6 @@
 /* loaavvv — Olaf jigsaw puzzle logic
-   Reuses the exact original Olaf image (Base64, embedded in index.html) as the
-   puzzle source. Each piece is the full image cropped via background-position
-   so the original asset is never modified. */
+   Uses olaf.jpeg as the puzzle source. Each piece is the full image cropped
+   via background-position so the original asset is never modified. */
 
 (function () {
   const COLS = 3;
