@@ -425,6 +425,8 @@
     burstConfetti(confetti);
     completeCard.classList.add('visible');
     updateProgress();
+    // lepas kunci animasi agar tombol "Buka Kejutannya" masih bisa diklik
+    isAnimating = false;
   }
 
   function burstConfetti(container) {
